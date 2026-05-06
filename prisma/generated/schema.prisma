@@ -1,0 +1,62 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "./generated"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Parent {
+  id       Int       @id @default(autoincrement())
+  name     String
+  phone    String
+  email    String
+  students Student[]
+}
+
+model Student {
+  id            Int      @id @default(autoincrement())
+  name          String
+  dob           DateTime
+  gender        String
+  current_grade String
+  parent_id     Int
+  parent        Parent   @relation(fields: [parent_id], references: [id])
+
+  registrations ClassRegistration[]
+  subscriptions Subscription[]
+}
+
+model Class {
+  id           Int    @id @default(autoincrement())
+  name         String
+  subject      String
+  day_of_week  Int
+  time_slot    String
+  teacher_name String
+  max_students Int
+
+  registrations ClassRegistration[]
+}
+
+model ClassRegistration {
+  id         Int @id @default(autoincrement())
+  class_id   Int
+  student_id Int
+
+  class   Class   @relation(fields: [class_id], references: [id])
+  student Student @relation(fields: [student_id], references: [id])
+}
+
+model Subscription {
+  id             Int      @id @default(autoincrement())
+  student_id     Int
+  package_name   String
+  start_date     DateTime
+  end_date       DateTime
+  total_sessions Int
+  used_sessions  Int
+
+  student Student @relation(fields: [student_id], references: [id])
+}
